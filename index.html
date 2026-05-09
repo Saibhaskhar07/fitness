@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Sai's Cut Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0a0a0a;--surface:#141414;--surface2:#1c1c1c;
+  --border:rgba(255,255,255,0.08);--accent:#c8f135;--accent2:#35f1a8;
+  --accent3:#f1a835;--text:#f0f0f0;--muted:#888;--red:#f15535;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+.nav{position:sticky;top:0;z-index:100;background:rgba(10,10,10,0.96);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);display:flex;overflow-x:auto;scrollbar-width:none;}
+.nav::-webkit-scrollbar{display:none;}
+.nav-btn{flex-shrink:0;padding:14px 18px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;white-space:nowrap;transition:all 0.2s;}
+.nav-btn.active{color:var(--accent);border-bottom-color:var(--accent);}
+.section{display:none;padding:20px 16px 100px;animation:fadeUp 0.3s ease;}
+.section.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.hero-label{font-size:11px;letter-spacing:0.12em;color:var(--muted);text-transform:uppercase;margin-bottom:4px;}
+.hero-title{font-family:'Bebas Neue',sans-serif;font-size:52px;line-height:1;color:var(--accent);margin-bottom:2px;}
+.hero-sub{font-size:14px;color:var(--muted);margin-bottom:24px;}
+.countdown-card{background:var(--surface);border:1px solid rgba(200,241,53,0.3);border-radius:14px;padding:20px;text-align:center;margin-bottom:20px;}
+.countdown-label{font-size:11px;color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;}
+.countdown-num{font-family:'Bebas Neue',sans-serif;font-size:72px;color:var(--accent);line-height:1;}
+.countdown-unit{font-size:13px;color:var(--muted);margin-top:2px;}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px;}
+.stat-label{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.stat-val{font-family:'Bebas Neue',sans-serif;font-size:32px;color:var(--text);line-height:1;}
+.stat-unit{font-family:'DM Sans',sans-serif;font-size:13px;color:var(--muted);}
+.stat-change{font-size:11px;margin-top:4px;}
+.progress-section{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:20px;}
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.progress-title{font-size:13px;font-weight:500;}
+.bar-wrap{background:var(--surface2);border-radius:99px;height:8px;overflow:hidden;margin-bottom:6px;}
+.bar-fill{height:100%;border-radius:99px;background:var(--accent);transition:width 1s ease;}
+.bar-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);}
+.calorie-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:20px;}
+.calorie-title{font-size:11px;font-weight:500;margin-bottom:14px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;}
+.calorie-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);}
+.calorie-row:last-child{border-bottom:none;}
+.calorie-key{font-size:13px;color:var(--muted);}
+.calorie-val{font-size:14px;font-weight:600;}
+.calorie-val.accent{color:var(--accent);}
+.calorie-val.red{color:var(--red);}
+/* TRACKER */
+.tracker-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:20px;}
+.tracker-title{font-size:11px;font-weight:500;color:var(--muted);margin-bottom:14px;letter-spacing:0.08em;text-transform:uppercase;}
+.input-row{display:flex;gap:10px;margin-bottom:16px;}
+.weight-input{flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:16px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;}
+.weight-input:focus{border-color:rgba(200,241,53,0.4);}
+.log-btn{background:var(--accent);color:#0a0a0a;border:none;border-radius:10px;padding:12px 18px;font-size:14px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;}
+.log-btn:active{opacity:0.8;}
+.log-entry{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--border);}
+.log-entry:last-child{border-bottom:none;}
+.log-date{font-size:12px;color:var(--muted);min-width:60px;}
+.log-weight{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--text);}
+.log-change{font-size:12px;font-weight:500;min-width:48px;text-align:right;}
+.log-del{background:none;border:none;color:#555;font-size:18px;cursor:pointer;padding:4px 6px;margin-left:4px;}
+.log-del:active{color:var(--red);}
+.empty-state{text-align:center;padding:24px;color:var(--muted);font-size:13px;}
+.summary-row{display:flex;gap:10px;margin-bottom:16px;}
+.summary-pill{flex:1;background:var(--surface2);border-radius:10px;padding:12px;text-align:center;}
+.summary-pill-label{font-size:10px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.06em;}
+.summary-pill-val{font-family:'Bebas Neue',sans-serif;font-size:24px;}
+.chart-wrap{margin-top:8px;position:relative;height:180px;}
+/* TRAINING */
+.sec-header{font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--accent);margin-bottom:16px;letter-spacing:0.02em;}
+.day-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;}
+.day-card.active-day{border-color:rgba(200,241,53,0.3);}
+.day-tag{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--muted);min-width:36px;}
+.day-info{flex:1;}
+.day-name{font-size:14px;font-weight:500;margin-bottom:2px;}
+.day-desc{font-size:12px;color:var(--muted);}
+.day-badge{font-size:11px;font-weight:500;padding:4px 10px;border-radius:99px;}
+.badge-push{background:rgba(241,168,53,0.15);color:var(--accent3);}
+.badge-pull{background:rgba(53,241,168,0.15);color:var(--accent2);}
+.badge-legs{background:rgba(200,241,53,0.15);color:var(--accent);}
+.badge-walk{background:rgba(255,255,255,0.07);color:var(--muted);}
+.badge-rest{background:rgba(255,255,255,0.05);color:#555;}
+.workout-block{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;}
+.workout-block-title{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.exercise-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);}
+.exercise-row:last-child{border-bottom:none;}
+.ex-num{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--muted);min-width:20px;}
+.ex-name{font-size:14px;flex:1;}
+.ex-note{font-size:11px;color:var(--muted);}
+.walk-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(200,241,53,0.1);border:1px solid rgba(200,241,53,0.2);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:13px;color:var(--accent);}
+/* FOOD */
+.food-formula{background:linear-gradient(135deg,rgba(200,241,53,0.08),rgba(53,241,168,0.05));border:1px solid rgba(200,241,53,0.2);border-radius:14px;padding:16px;margin-bottom:20px;}
+.formula-title{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent);margin-bottom:12px;}
+.formula-row{display:flex;align-items:center;gap:10px;padding:6px 0;}
+.formula-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;}
+.formula-text{font-size:13px;}
+.formula-sub{font-size:11px;color:var(--muted);}
+.food-category{margin-bottom:20px;}
+.cat-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.cat-dot{width:8px;height:8px;border-radius:50%;}
+.cat-title{font-size:13px;font-weight:600;letter-spacing:0.05em;}
+.food-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.food-pill{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:10px 12px;}
+.food-pill.green{border-color:rgba(53,241,168,0.2);}
+.food-pill.yellow{border-color:rgba(241,168,53,0.2);}
+.food-pill.red-p{border-color:rgba(241,85,53,0.2);}
+.pill-emoji{font-size:16px;margin-bottom:2px;display:block;}
+.pill-name{font-size:12px;color:var(--text);}
+.pill-sub{font-size:10px;color:var(--muted);margin-top:1px;}
+.meal-example{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px;margin-bottom:10px;}
+.meal-time{font-size:11px;color:var(--muted);margin-bottom:4px;letter-spacing:0.08em;text-transform:uppercase;}
+.meal-name{font-size:14px;font-weight:500;margin-bottom:8px;}
+.meal-items{display:flex;flex-wrap:wrap;gap:6px;}
+.meal-tag{font-size:11px;padding:3px 9px;border-radius:99px;background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+.portion-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;}
+.portion-title{font-size:12px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+.portion-row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--border);}
+.portion-row:last-child{border-bottom:none;}
+.portion-icon{font-size:20px;min-width:28px;text-align:center;}
+.portion-name{font-size:13px;flex:1;}
+.portion-amount{font-size:12px;color:var(--accent);font-weight:500;}
+.avoid-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+.avoid-pill{background:rgba(241,85,53,0.08);border:1px solid rgba(241,85,53,0.2);border-radius:10px;padding:10px 12px;font-size:12px;color:#f08080;}
+/* RULES */
+.rule-card{background:var(--surface);border-left:3px solid var(--accent);border-radius:0 14px 14px 0;padding:14px 16px;margin-bottom:10px;}
+.rule-num{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent);margin-bottom:2px;}
+.rule-text{font-size:14px;line-height:1.5;}
+.rule-sub{font-size:12px;color:var(--muted);margin-top:4px;}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="show('overview',this)">Overview</button>
+  <button class="nav-btn" onclick="show('tracker',this)">Tracker</button>
+  <button class="nav-btn" onclick="show('training',this)">Training</button>
+  <button class="nav-btn" onclick="show('nutrition',this)">Nutrition</button>
+  <button class="nav-btn" onclick="show('rules',this)">Rules</button>
+</nav>
+
+<!-- OVERVIEW -->
+<div id="overview" class="section active">
+  <p class="hero-label">The Cut — May to July 2026</p>
+  <div class="hero-title">78 KG</div>
+  <p class="hero-sub">by July 8, 2026 · Hyderabad trip</p>
+  <div class="countdown-card">
+    <p class="countdown-label">Days until Hyderabad</p>
+    <div class="countdown-num" id="countdown">—</div>
+    <p class="countdown-unit">days remaining · July 8, 2026</p>
+  </div>
+  <div class="stat-grid">
+    <div class="stat-card">
+      <p class="stat-label">Start weight</p>
+      <div class="stat-val">85.6<span class="stat-unit"> kg</span></div>
+      <p class="stat-change" style="color:var(--muted);">May 9, 2026</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Target weight</p>
+      <div class="stat-val">78<span class="stat-unit"> kg</span></div>
+      <p class="stat-change" style="color:var(--accent);">7.6 kg to lose</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Current weight</p>
+      <div class="stat-val" id="overview-current">85.6<span class="stat-unit"> kg</span></div>
+      <p class="stat-change" id="overview-change" style="color:var(--muted);">log first entry</p>
+    </div>
+    <div class="stat-card">
+      <p class="stat-label">Still to lose</p>
+      <div class="stat-val" id="overview-remaining">7.6<span class="stat-unit"> kg</span></div>
+      <p class="stat-change" style="color:var(--accent2);">to reach 78 kg</p>
+    </div>
+  </div>
+  <div class="progress-section">
+    <div class="progress-header">
+      <span class="progress-title">Progress to goal</span>
+      <span id="progress-pct" style="font-size:13px;color:var(--accent);font-weight:500;">0%</span>
+    </div>
+    <div class="bar-wrap"><div class="bar-fill" id="weightbar" style="width:0%"></div></div>
+    <div class="bar-labels"><span>85.6 kg</span><span>78 kg</span></div>
+  </div>
+  <div class="calorie-card">
+    <p class="calorie-title">Daily targets</p>
+    <div class="calorie-row"><span class="calorie-key">Daily intake target</span><span class="calorie-val accent">1,500–1,600 kcal</span></div>
+    <div class="calorie-row"><span class="calorie-key">Protein target</span><span class="calorie-val accent">160g+ / day</span></div>
+    <div class="calorie-row"><span class="calorie-key">Required daily deficit</span><span class="calorie-val accent">~1,000 kcal</span></div>
+    <div class="calorie-row"><span class="calorie-key">Loss rate needed</span><span class="calorie-val red">~0.9 kg / week</span></div>
+  </div>
+</div>
+
+<!-- TRACKER -->
+<div id="tracker" class="section">
+  <p class="sec-header">Weight Tracker</p>
+  <div class="tracker-card">
+    <p class="tracker-title">Log today's weight</p>
+    <div class="input-row">
+      <input class="weight-input" type="number" id="weight-input" placeholder="e.g. 85.2" step="0.1" min="50" max="150">
+      <button class="log-btn" onclick="logWeight()">Log</button>
+    </div>
+    <p id="log-error" style="font-size:12px;color:var(--red);margin-top:-8px;margin-bottom:12px;display:none;">Enter a valid weight (50–150)</p>
+    <div class="summary-row" id="summary-row" style="display:none">
+      <div class="summary-pill">
+        <p class="summary-pill-label">Latest</p>
+        <p class="summary-pill-val" id="sum-latest" style="color:var(--text);">—</p>
+      </div>
+      <div class="summary-pill">
+        <p class="summary-pill-label">Lost so far</p>
+        <p class="summary-pill-val" id="sum-lost" style="color:var(--accent2);">—</p>
+      </div>
+      <div class="summary-pill">
+        <p class="summary-pill-label">Still to go</p>
+        <p class="summary-pill-val" id="sum-left" style="color:var(--accent3);">—</p>
+      </div>
+    </div>
+    <div class="chart-wrap" id="chart-wrap" style="display:none">
+      <canvas id="weightChart" role="img" aria-label="Weight over time"></canvas>
+    </div>
+  </div>
+  <div class="tracker-card">
+    <p class="tracker-title">History</p>
+    <div id="log-list"><div class="empty-state">No entries yet — log your first weight above</div></div>
+  </div>
+</div>
+
+<!-- TRAINING -->
+<div id="training" class="section">
+  <p class="sec-header">Weekly Schedule</p>
+  <div class="day-card active-day"><span class="day-tag">MON</span><div class="day-info"><p class="day-name">Push + Incline walk</p><p class="day-desc">Chest · Shoulders · Triceps · 30 min</p></div><span class="day-badge badge-push">PUSH</span></div>
+  <div class="day-card"><span class="day-tag">TUE</span><div class="day-info"><p class="day-name">Active recovery</p><p class="day-desc">6 km outdoor walk</p></div><span class="day-badge badge-walk">WALK</span></div>
+  <div class="day-card active-day"><span class="day-tag">WED</span><div class="day-info"><p class="day-name">Pull + Incline walk</p><p class="day-desc">Back · Biceps · 30 min</p></div><span class="day-badge badge-pull">PULL</span></div>
+  <div class="day-card"><span class="day-tag">THU</span><div class="day-info"><p class="day-name">Active recovery</p><p class="day-desc">6 km outdoor walk</p></div><span class="day-badge badge-walk">WALK</span></div>
+  <div class="day-card active-day"><span class="day-tag">FRI</span><div class="day-info"><p class="day-name">Legs + Incline walk</p><p class="day-desc">Quads · Hamstrings · Glutes · 30 min</p></div><span class="day-badge badge-legs">LEGS</span></div>
+  <div class="day-card"><span class="day-tag">SAT</span><div class="day-info"><p class="day-name">Active recovery</p><p class="day-desc">6 km outdoor walk</p></div><span class="day-badge badge-walk">WALK</span></div>
+  <div class="day-card"><span class="day-tag">SUN</span><div class="day-info"><p class="day-name">Full rest</p><p class="day-desc">Recovery · Sleep · Meal prep</p></div><span class="day-badge badge-rest">REST</span></div>
+
+  <p class="sec-header" style="margin-top:28px;">Exercises</p>
+  <div class="workout-block">
+    <p class="workout-block-title">Push day</p>
+    <div class="exercise-row"><span class="ex-num">1</span><span class="ex-name">Lateral raises</span><span class="ex-note">Dumbbell</span></div>
+    <div class="exercise-row"><span class="ex-num">2</span><span class="ex-name">Incline dumbbell press</span><span class="ex-note">Chest focus</span></div>
+    <div class="exercise-row"><span class="ex-num">3</span><span class="ex-name">Shoulder press</span><span class="ex-note">30–40 lbs</span></div>
+    <div class="exercise-row"><span class="ex-num">4</span><span class="ex-name">Chest press</span><span class="ex-note">40 lbs</span></div>
+    <div class="exercise-row"><span class="ex-num">5</span><span class="ex-name">Tricep pushdown</span><span class="ex-note">Cable</span></div>
+    <div class="walk-badge">🚶 30 min incline walk after</div>
+  </div>
+  <div class="workout-block">
+    <p class="workout-block-title">Pull day</p>
+    <div class="exercise-row"><span class="ex-num">1</span><span class="ex-name">Lat pulldown</span><span class="ex-note">Cable</span></div>
+    <div class="exercise-row"><span class="ex-num">2</span><span class="ex-name">Seated row machine</span><span class="ex-note">Mid-back</span></div>
+    <div class="exercise-row"><span class="ex-num">3</span><span class="ex-name">Dumbbell row</span><span class="ex-note">Unilateral</span></div>
+    <div class="exercise-row"><span class="ex-num">4</span><span class="ex-name">Face pull</span><span class="ex-note">Cable · rear delts</span></div>
+    <div class="exercise-row"><span class="ex-num">5</span><span class="ex-name">Bicep curl</span><span class="ex-note">Dumbbell</span></div>
+    <div class="exercise-row"><span class="ex-num">6</span><span class="ex-name">Hammer curl</span><span class="ex-note">Brachialis</span></div>
+    <div class="walk-badge">🚶 30 min incline walk after</div>
+  </div>
+  <div class="workout-block">
+    <p class="workout-block-title">Legs day</p>
+    <div class="exercise-row"><span class="ex-num">1</span><span class="ex-name">Leg press</span><span class="ex-note">Compound</span></div>
+    <div class="exercise-row"><span class="ex-num">2</span><span class="ex-name">Squats</span><span class="ex-note">Barbell / goblet</span></div>
+    <div class="exercise-row"><span class="ex-num">3</span><span class="ex-name">Romanian deadlift</span><span class="ex-note">⭐ Add this</span></div>
+    <div class="exercise-row"><span class="ex-num">4</span><span class="ex-name">Leg curl machine</span><span class="ex-note">Hamstrings</span></div>
+    <div class="exercise-row"><span class="ex-num">5</span><span class="ex-name">Leg extension</span><span class="ex-note">Quads</span></div>
+    <div class="exercise-row"><span class="ex-num">6</span><span class="ex-name">Hip abductor</span><span class="ex-note">Machine</span></div>
+    <div class="exercise-row"><span class="ex-num">7</span><span class="ex-name">Hip adductor</span><span class="ex-note">Machine</span></div>
+    <div class="walk-badge">🚶 30 min incline walk after</div>
+  </div>
+</div>
+
+<!-- NUTRITION -->
+<div id="nutrition" class="section">
+  <p class="sec-header">The Formula</p>
+  <div class="food-formula">
+    <p class="formula-title">Every meal = this combination</p>
+    <div class="formula-row"><div class="formula-icon" style="background:rgba(53,241,168,0.15);">💪</div><div><p class="formula-text" style="color:var(--accent2);">Protein</p><p class="formula-sub">Keeps you full + builds muscle</p></div></div>
+    <div class="formula-row"><div class="formula-icon" style="background:rgba(200,241,53,0.15);">🥦</div><div><p class="formula-text" style="color:var(--accent);">Vegetables</p><p class="formula-sub">Low cal + filling</p></div></div>
+    <div class="formula-row"><div class="formula-icon" style="background:rgba(241,168,53,0.15);">🍛</div><div><p class="formula-text" style="color:var(--accent3);">Carbs</p><p class="formula-sub">Energy — control quantity</p></div></div>
+    <div class="formula-row"><div class="formula-icon" style="background:rgba(168,53,241,0.15);">🥑</div><div><p class="formula-text" style="color:#c060f0;">Healthy fats</p><p class="formula-sub">Small amounts only</p></div></div>
+  </div>
+  <p class="sec-header">Food Lists</p>
+  <div class="food-category">
+    <div class="cat-header"><div class="cat-dot" style="background:var(--accent2);"></div><span class="cat-title" style="color:var(--accent2);">Protein — most important</span></div>
+    <div class="food-grid">
+      <div class="food-pill green"><span class="pill-emoji">⭐</span><span class="pill-name">Soya chunks</span><span class="pill-sub">Best option</span></div>
+      <div class="food-pill green"><span class="pill-emoji">🧀</span><span class="pill-name">Tofu</span><span class="pill-sub">High protein</span></div>
+      <div class="food-pill green"><span class="pill-emoji">🧀</span><span class="pill-name">Paneer</span><span class="pill-sub">High protein</span></div>
+      <div class="food-pill green"><span class="pill-emoji">🫙</span><span class="pill-name">Greek yogurt</span><span class="pill-sub">High-protein curd</span></div>
+      <div class="food-pill green"><span class="pill-emoji">🫘</span><span class="pill-name">Dal</span><span class="pill-sub">Toor/moong/masoor</span></div>
+      <div class="food-pill green"><span class="pill-emoji">🫘</span><span class="pill-name">Chickpeas</span><span class="pill-sub">Chana</span></div>
+      <div class="food-pill green"><span class="pill-emoji">🫘</span><span class="pill-name">Rajma</span><span class="pill-sub">Good protein</span></div>
+      <div class="food-pill green"><span class="pill-emoji">🥛</span><span class="pill-name">Milk</span><span class="pill-sub">Extra protein</span></div>
+    </div>
+  </div>
+  <div class="food-category">
+    <div class="cat-header"><div class="cat-dot" style="background:var(--accent);"></div><span class="cat-title" style="color:var(--accent);">Vegetables — eat freely</span></div>
+    <div class="food-grid">
+      <div class="food-pill green"><span class="pill-emoji">🥦</span><span class="pill-name">Broccoli</span><span class="pill-sub">Eat more</span></div>
+      <div class="food-pill green"><span class="pill-emoji">🌿</span><span class="pill-name">Spinach (palak)</span><span class="pill-sub">Eat more</span></div>
+      <div class="food-pill green"><span class="pill-emoji">🥕</span><span class="pill-name">Carrot</span><span class="pill-sub">Eat more</span></div>
+      <div class="food-pill green"><span class="pill-emoji">🫑</span><span class="pill-name">Capsicum</span><span class="pill-sub">Eat more</span></div>
+      <div class="food-pill green"><span class="pill-emoji">🥒</span><span class="pill-name">Cucumber</span><span class="pill-sub">Eat more</span></div>
+      <div class="food-pill green"><span class="pill-emoji">🍅</span><span class="pill-name">Tomato</span><span class="pill-sub">Eat more</span></div>
+      <div class="food-pill yellow"><span class="pill-emoji">🧅</span><span class="pill-name">Onion</span><span class="pill-sub">Moderate</span></div>
+      <div class="food-pill yellow"><span class="pill-emoji">🎃</span><span class="pill-name">Pumpkin</span><span class="pill-sub">Moderate</span></div>
+      <div class="food-pill red-p"><span class="pill-emoji">🥔</span><span class="pill-name">Potato</span><span class="pill-sub">Control portion</span></div>
+      <div class="food-pill red-p"><span class="pill-emoji">🍠</span><span class="pill-name">Sweet potato</span><span class="pill-sub">Control portion</span></div>
+    </div>
+  </div>
+  <div class="food-category">
+    <div class="cat-header"><div class="cat-dot" style="background:var(--accent3);"></div><span class="cat-title" style="color:var(--accent3);">Carbs — controlled</span></div>
+    <div class="food-grid">
+      <div class="food-pill yellow"><span class="pill-emoji">🍚</span><span class="pill-name">Rice</span><span class="pill-sub">1 cup at lunch</span></div>
+      <div class="food-pill yellow"><span class="pill-emoji">🫓</span><span class="pill-name">Roti</span><span class="pill-sub">1–2 max</span></div>
+      <div class="food-pill yellow"><span class="pill-emoji">🌾</span><span class="pill-name">Oats</span><span class="pill-sub">Great for breakfast</span></div>
+      <div class="food-pill yellow"><span class="pill-emoji">🍱</span><span class="pill-name">Upma / Poha</span><span class="pill-sub">Light option</span></div>
+    </div>
+  </div>
+  <p class="sec-header" style="margin-top:8px;">Meal Examples</p>
+  <div class="meal-example"><p class="meal-time">🌅 Breakfast</p><p class="meal-name">Option A</p><div class="meal-items"><span class="meal-tag">Protein cereal</span><span class="meal-tag">Milk</span></div><p class="meal-name" style="margin-top:10px;">Option B</p><div class="meal-items"><span class="meal-tag">Oats</span><span class="meal-tag">Curd</span><span class="meal-tag">Nuts</span></div></div>
+  <div class="meal-example"><p class="meal-time">☀️ Lunch</p><p class="meal-name">Big meal — include carbs</p><div class="meal-items"><span class="meal-tag">Dal</span><span class="meal-tag">Beans sabzi</span><span class="meal-tag">1 cup rice</span><span class="meal-tag">Carrot</span></div></div>
+  <div class="meal-example"><p class="meal-time">☕ Snack</p><p class="meal-name">Keep it light</p><div class="meal-items"><span class="meal-tag">Curd</span><span class="meal-tag">Soya chunks</span><span class="meal-tag">Fruit</span><span class="meal-tag">Nuts (small)</span></div></div>
+  <div class="meal-example"><p class="meal-time">🌙 Dinner</p><p class="meal-name">No / minimal carbs</p><div class="meal-items"><span class="meal-tag">Soya chunks</span><span class="meal-tag">Mixed veg</span><span class="meal-tag">1 roti (optional)</span></div></div>
+  <p class="sec-header" style="margin-top:8px;">Portion Guide</p>
+  <div class="portion-card">
+    <p class="portion-title">Use your hand</p>
+    <div class="portion-row"><span class="portion-icon">✋</span><span class="portion-name">Protein</span><span class="portion-amount">1–2 palms</span></div>
+    <div class="portion-row"><span class="portion-icon">✊</span><span class="portion-name">Vegetables</span><span class="portion-amount">2 fists</span></div>
+    <div class="portion-row"><span class="portion-icon">✊</span><span class="portion-name">Carbs</span><span class="portion-amount">1 fist</span></div>
+    <div class="portion-row"><span class="portion-icon">👍</span><span class="portion-name">Fats</span><span class="portion-amount">1 thumb</span></div>
+  </div>
+  <p class="sec-header">Limit These</p>
+  <div class="avoid-grid">
+    <div class="avoid-pill">🍟 Fried food</div><div class="avoid-pill">🍬 Sugary snacks</div>
+    <div class="avoid-pill">🍚 Too much rice</div><div class="avoid-pill">📦 Packaged junk</div>
+    <div class="avoid-pill">🥤 Liquid calories</div><div class="avoid-pill">🧃 Soft drinks</div>
+  </div>
+</div>
+
+<!-- RULES -->
+<div id="rules" class="section">
+  <p class="sec-header">Non-negotiables</p>
+  <div class="rule-card"><p class="rule-num">01</p><p class="rule-text">Eat 1,500–1,600 kcal every day</p><p class="rule-sub">This alone creates the deficit. No need to "burn" calories.</p></div>
+  <div class="rule-card"><p class="rule-num">02</p><p class="rule-text">Hit 160g+ protein every single day</p><p class="rule-sub">This is what stops you losing muscle while cutting.</p></div>
+  <div class="rule-card"><p class="rule-num">03</p><p class="rule-text">Train 3x/week + walk on rest days</p><p class="rule-sub">PPL split + 30 min incline walk. 6 km walk on off days.</p></div>
+  <div class="rule-card"><p class="rule-num">04</p><p class="rule-text">Weigh yourself every morning</p><p class="rule-sub">Track the weekly average. Daily fluctuations are normal — the trend is what matters.</p></div>
+  <div class="rule-card"><p class="rule-num">05</p><p class="rule-text">No liquid calories</p><p class="rule-sub">Juices, soft drinks, and sugary drinks quietly wreck your deficit.</p></div>
+  <div class="rule-card"><p class="rule-num">06</p><p class="rule-text">Skip carbs at dinner</p><p class="rule-sub">Protein + vegetables at night. Save carbs for lunch.</p></div>
+  <div class="rule-card"><p class="rule-num">07</p><p class="rule-text">Start now — no buffer days</p><p class="rule-sub">60 days, no slack. 2–3 bad days in a row = half a week lost.</p></div>
+  <div class="countdown-card" style="margin-top:24px;">
+    <p class="countdown-label">Days until Hyderabad</p>
+    <div class="countdown-num" id="countdown2">—</div>
+    <p class="countdown-unit">July 8, 2026 · Target: 78 kg</p>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const START_WEIGHT = 85.6;
+const TARGET_WEIGHT = 78;
+const STORAGE_KEY = 'sai_weight_log_v2';
+
+function getLog() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch(e) { return []; }
+}
+function saveLog(log) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(log));
+}
+function formatDate(iso) {
+  const d = new Date(iso + 'T00:00:00');
+  return d.toLocaleDateString('en-AU', { day:'numeric', month:'short' });
+}
+
+let chartInstance = null;
+
+function updateOverview(log) {
+  if (log.length === 0) return;
+  const latest = log[log.length - 1].w;
+  const lost = parseFloat((START_WEIGHT - latest).toFixed(1));
+  const remaining = parseFloat((latest - TARGET_WEIGHT).toFixed(1));
+  const pct = Math.min(100, Math.max(0, ((START_WEIGHT - latest) / (START_WEIGHT - TARGET_WEIGHT)) * 100));
+
+  document.getElementById('overview-current').innerHTML = latest + '<span class="stat-unit"> kg</span>';
+  document.getElementById('overview-remaining').innerHTML = (remaining > 0 ? remaining : 0) + '<span class="stat-unit"> kg</span>';
+  document.getElementById('weightbar').style.width = pct.toFixed(1) + '%';
+  document.getElementById('progress-pct').textContent = pct.toFixed(0) + '%';
+
+  const changeEl = document.getElementById('overview-change');
+  if (lost > 0) { changeEl.textContent = '▼ ' + lost + ' kg lost'; changeEl.style.color = 'var(--accent2)'; }
+  else if (lost < 0) { changeEl.textContent = '▲ ' + Math.abs(lost) + ' kg gained'; changeEl.style.color = 'var(--red)'; }
+  else { changeEl.textContent = 'no change yet'; changeEl.style.color = 'var(--muted)'; }
+}
+
+function renderTracker() {
+  const log = getLog();
+  const listEl = document.getElementById('log-list');
+  const summaryRow = document.getElementById('summary-row');
+  const chartWrap = document.getElementById('chart-wrap');
+
+  updateOverview(log);
+
+  if (log.length === 0) {
+    listEl.innerHTML = '<div class="empty-state">No entries yet — log your first weight above</div>';
+    summaryRow.style.display = 'none';
+    chartWrap.style.display = 'none';
+    return;
+  }
+
+  const latest = log[log.length - 1].w;
+  const lost = parseFloat((START_WEIGHT - latest).toFixed(1));
+  const left = parseFloat((latest - TARGET_WEIGHT).toFixed(1));
+
+  summaryRow.style.display = 'flex';
+  document.getElementById('sum-latest').textContent = latest + ' kg';
+  document.getElementById('sum-lost').textContent = (lost >= 0 ? lost : '+' + Math.abs(lost)) + ' kg';
+  document.getElementById('sum-left').textContent = left > 0 ? left + ' kg' : '🎉 Done!';
+
+  // history list
+  const reversed = [...log].reverse();
+  let html = '';
+  reversed.forEach((entry, i) => {
+    const prev = reversed[i + 1];
+    let changeHtml = '<span class="log-change" style="color:var(--muted);">—</span>';
+    if (prev) {
+      const diff = parseFloat((entry.w - prev.w).toFixed(1));
+      if (diff < 0) changeHtml = `<span class="log-change" style="color:var(--accent2);">▼ ${Math.abs(diff)}</span>`;
+      else if (diff > 0) changeHtml = `<span class="log-change" style="color:var(--red);">▲ ${diff}</span>`;
+      else changeHtml = `<span class="log-change" style="color:var(--muted);">→ 0</span>`;
+    }
+    html += `<div class="log-entry">
+      <span class="log-date">${formatDate(entry.d)}</span>
+      <span class="log-weight">${entry.w}<span style="font-family:'DM Sans';font-size:12px;color:var(--muted);"> kg</span></span>
+      ${changeHtml}
+      <button class="log-del" onclick="deleteEntry('${entry.d}')" aria-label="Delete">×</button>
+    </div>`;
+  });
+  listEl.innerHTML = html;
+
+  // chart
+  chartWrap.style.display = 'block';
+  const labels = log.map(e => formatDate(e.d));
+  const data = log.map(e => e.w);
+  const minY = Math.min(TARGET_WEIGHT - 1, ...data) - 0.5;
+  const maxY = Math.max(START_WEIGHT + 0.3, ...data) + 0.3;
+
+  if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
+  chartInstance = new Chart(document.getElementById('weightChart'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Weight', data, borderColor: '#c8f135', backgroundColor: 'rgba(200,241,53,0.07)', pointBackgroundColor: '#c8f135', pointRadius: 5, tension: 0.3, fill: true },
+        { label: 'Target', data: Array(labels.length).fill(TARGET_WEIGHT), borderColor: 'rgba(53,241,168,0.5)', borderDash: [6,4], pointRadius: 0, fill: false }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { min: minY, max: maxY, ticks: { color:'#888', font:{size:11} }, grid: { color:'rgba(255,255,255,0.06)' } },
+        x: { ticks: { color:'#888', font:{size:11}, maxRotation:45, autoSkip:true, maxTicksLimit:8 }, grid: { color:'rgba(255,255,255,0.04)' } }
+      }
+    }
+  });
+}
+
+function logWeight() {
+  const input = document.getElementById('weight-input');
+  const errEl = document.getElementById('log-error');
+  const val = parseFloat(parseFloat(input.value).toFixed(1));
+  if (isNaN(val) || val < 50 || val > 150) { errEl.style.display = 'block'; return; }
+  errEl.style.display = 'none';
+  const log = getLog();
+  const today = new Date().toISOString().split('T')[0];
+  const idx = log.findIndex(e => e.d === today);
+  if (idx >= 0) log[idx].w = val;
+  else log.push({ d: today, w: val });
+  log.sort((a, b) => a.d.localeCompare(b.d));
+  saveLog(log);
+  input.value = '';
+  renderTracker();
+}
+
+function deleteEntry(date) {
+  const log = getLog().filter(e => e.d !== date);
+  saveLog(log);
+  renderTracker();
+}
+
+document.getElementById('weight-input').addEventListener('keydown', e => { if (e.key === 'Enter') logWeight(); });
+
+function show(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'tracker') renderTracker();
+}
+
+function calcCountdown() {
+  const target = new Date('2026-07-08T00:00:00');
+  const now = new Date();
+  const diff = Math.ceil((target - now) / (1000*60*60*24));
+  const val = diff > 0 ? diff : 0;
+  document.getElementById('countdown').textContent = val;
+  document.getElementById('countdown2').textContent = val;
+}
+
+calcCountdown();
+updateOverview(getLog());
+</script>
+</body>
+</html>
